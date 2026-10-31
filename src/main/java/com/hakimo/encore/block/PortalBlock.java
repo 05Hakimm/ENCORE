@@ -19,11 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class PortalBlock extends Block implements EntityBlock {
 
-    // Coordonnées temporaires de la "zone de run" placeholder, en attendant la vraie dimension.
-    private static final double TEMP_RUN_X = 100_000;
-    private static final double TEMP_RUN_Y = 250;
-    private static final double TEMP_RUN_Z = 0;
-
     private final Difficulty difficulty;
 
     public PortalBlock(BlockBehaviour.Properties properties, Difficulty difficulty) {
@@ -45,9 +40,8 @@ public class PortalBlock extends Block implements EntityBlock {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             if (serverPlayer.hasAttached(ModAttachments.PORTAL_BACKUP)) {
                 PlayerBackupManager.restore(serverPlayer);
-                ENCORE.LOGGER.info("{} est revenu de la zone de run.", player.getName().getString());
-            } else {
-                PlayerBackupManager.backupAndTeleport(serverPlayer, TEMP_RUN_X, TEMP_RUN_Y, TEMP_RUN_Z);
+                ENCORE.LOGGER.info("{} est revenu de la run.", player.getName().getString());
+            } else if (PlayerBackupManager.enterRun(serverPlayer, this)) {
                 ENCORE.LOGGER.info("{} est entré dans une run de difficulté {}.", player.getName().getString(), difficulty);
             }
         }

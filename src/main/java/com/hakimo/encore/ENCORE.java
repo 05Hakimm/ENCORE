@@ -21,7 +21,6 @@ public class ENCORE implements ModInitializer {
 		// However, some things (like resources) may still be uninitialized.
 		// Proceed with mild caution.
 
-		LOGGER.info("Hello Fabric world!");
 		com.hakimo.encore.block.ModBlocks.initialize();
 		com.hakimo.encore.block.ModBlockEntities.initialize();
 		com.hakimo.encore.player.ModAttachments.initialize();
