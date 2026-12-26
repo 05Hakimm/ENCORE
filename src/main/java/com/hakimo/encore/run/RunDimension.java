@@ -1,16 +1,18 @@
 package com.hakimo.encore.run;
 
 import com.hakimo.encore.ENCORE;
+import com.hakimo.encore.run.layout.LayoutGenerator;
+import com.hakimo.encore.run.layout.PathLayoutGenerator;
+import com.hakimo.encore.run.layout.RunLayout;
 import com.hakimo.encore.run.room.BoxRoomBuilder;
-import com.hakimo.encore.run.room.Room;
-import com.hakimo.encore.run.room.RoomBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+
+import java.util.Random;
 
 public final class RunDimension {
 
@@ -21,16 +23,28 @@ public final class RunDimension {
     public static final double ARRIVAL_Z = 2.5;
     public static final float ARRIVAL_YAW = 180f;
 
-    private static final BlockPos START_ROOM_CENTER = new BlockPos(0, 64, 0);
+    private static final BlockPos ORIGIN = new BlockPos(0, 64, 0);
     private static final BlockPos RETURN_PORTAL_POS = new BlockPos(0, 65, 0);
-    private static final Room START_ROOM = Room.start(15, 6, Direction.NORTH);
-    private static final RoomBuilder ROOM_BUILDER = new BoxRoomBuilder();
+
+    private static final int GRID_SIZE = 5;
+    private static final int ROOM_COUNT = 7;
+    private static final int ROOM_SIZE = 15;
+    private static final int ROOM_HEIGHT = 6;
+
+    private static final boolean USE_DEBUG_SEED = false;
+    private static final long DEBUG_SEED = 12345L;
+
+    private static final LayoutGenerator GENERATOR = new PathLayoutGenerator(GRID_SIZE, ROOM_COUNT, ROOM_SIZE, ROOM_HEIGHT);
+    private static final RunBuilder RUN_BUILDER = new RunBuilder(new BoxRoomBuilder());
 
     private RunDimension() {
     }
 
     public static void prepareArrival(ServerLevel level, Block exitPortal) {
-        ROOM_BUILDER.build(level, START_ROOM_CENTER, START_ROOM);
+        long seed = USE_DEBUG_SEED ? DEBUG_SEED : new Random().nextLong();
+        RunLayout layout = GENERATOR.generate(seed);
+        RUN_BUILDER.build(level, ORIGIN, layout);
         level.setBlock(RETURN_PORTAL_POS, exitPortal.defaultBlockState(), Block.UPDATE_ALL);
+        ENCORE.LOGGER.info("Run générée avec la seed {} :\n{}", seed, layout.toAscii());
     }
 }

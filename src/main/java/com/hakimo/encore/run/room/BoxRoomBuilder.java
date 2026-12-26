@@ -12,6 +12,7 @@ public class BoxRoomBuilder implements RoomBuilder {
 
     private static final BlockState WALL = Blocks.STONE_BRICKS.defaultBlockState();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    private static final BlockState END_MARKER = Blocks.GOLD_BLOCK.defaultBlockState();
     private static final Direction[] SIDES = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
     private static final int DOOR_HALF_WIDTH = 1;
@@ -24,6 +25,7 @@ public class BoxRoomBuilder implements RoomBuilder {
         carveDoor(level, center, room, room.entrance());
         carveDoor(level, center, room, room.exit());
         placeTorches(level, center, room);
+        markEnd(level, center, room);
     }
 
     private void buildShell(ServerLevel level, BlockPos center, Room room) {
@@ -63,8 +65,14 @@ public class BoxRoomBuilder implements RoomBuilder {
         }
     }
 
+    private void markEnd(ServerLevel level, BlockPos center, Room room) {
+        if (room.type() == RoomType.END) {
+            level.setBlock(center, END_MARKER, Block.UPDATE_ALL);
+        }
+    }
+
     private static BlockPos cell(BlockPos center, Direction side, int depth, int lateral, int y) {
-        Direction along = side.getClockWise(); // direction qui longe le mur
+        Direction along = side.getClockWise();
         int x = center.getX() + side.getStepX() * depth + along.getStepX() * lateral;
         int z = center.getZ() + side.getStepZ() * depth + along.getStepZ() * lateral;
         return new BlockPos(x, center.getY() + y, z);
